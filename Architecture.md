@@ -2,17 +2,17 @@
 
 This document explains how the IBC v1 core, light-client adapters, ZKGM app,
 fixtures, events, and toolchain fit together in this repository. Start with
-[IBC Overview](overview.md) if you want a primer on IBC concepts and vocabulary
+[IBC Overview](Home) if you want a primer on IBC concepts and vocabulary
 before reading the architecture details.
 
 It is written for contributors who need to understand the system boundaries
 before changing implementation code. Detailed behavioral rules remain in the
 focused specs:
 
-- [IBC v1 Core](ibc-v1-core/README.md)
-- [ZKGM v1 App](zkgm-v1/README.md)
-- [Light Clients](light-clients.md)
-- [Event Catalog](events.md)
+- [IBC v1 Core](IBC-v1-Core)
+- [ZKGM v1 App](ZKGM-v1)
+- [Light Clients](Light-Clients)
+- [Event Catalog](Events)
 
 ## Realm Topology
 
@@ -43,14 +43,14 @@ packets, relay acknowledgements, and submit timeouts. The market-maker path uses
 Indexers consume emitted events. ZKGM activity is observed through IBC core
 events such as `PacketSend`, `PacketRecv`, `WriteAck`, `PacketAck`, and
 `PacketTimeout`. Event names, attributes, and encoding rules are cataloged in
-[Event Catalog](events.md). Query patterns are documented in
-[docs/tx-indexer.md](../tx-indexer.md).
+[Event Catalog](Events). Query patterns are documented in
+[docs/tx-indexer.md](https://github.com/onbloc/gno-ibc/blob/main/docs/tx-indexer.md).
 
 End users and smoke harnesses submit ZKGM packets through `gnokey maketx call`.
 Native-token `SendRaw` calls depend on the user call frame so the app can read
 the attached send coins. A `maketx run` script changes the previous realm and
 does not satisfy that requirement. Operational send flows are documented in
-[ZKGM Packet Send Guide](../zkgm-packet-send-guide.md).
+[ZKGM Packet Send Guide](https://github.com/onbloc/gno-ibc/blob/main/docs/zkgm-packet-send-guide.md).
 
 Counterparty chains determine which light client and fixture path is involved:
 
@@ -137,7 +137,7 @@ back from `params` rather than from in-memory maps.
 
 Core also commits selected state into chain `params` with derived path keys.
 Counterparty light clients verify those committed values rather than the
-in-memory maps directly. Path derivation is described in [Store and Paths](ibc-v1-core/store-and-paths.md).
+in-memory maps directly. Path derivation is described in [Store and Paths](IBC-v1-Core-Store-and-Paths).
 
 Light-client adapters own their decoded per-client state. Core stores committed
 bytes and delegates client-specific interpretation to the adapter.
@@ -317,16 +317,16 @@ the source port owner.
 
 The focused core spec maps each proof-bearing handshake and packet entry point
 to its verified path, verified value, and local mutation. See
-[Connection and Channel Lifecycle](ibc-v1-core/connection-channel-lifecycle.md) for that matrix.
+[Connection and Channel Lifecycle](IBC-v1-Core-Connection-and-Channel-Lifecycle) for that matrix.
 
 Channel close entry points exist but currently panic as unsupported. Close
-events are defined but not emitted. See [Surface and Deltas](ibc-v1-core/surface-and-deltas.md) for the
-core behavior and [Event Catalog](events.md) for the event surface.
+events are defined but not emitted. See [Surface and Deltas](IBC-v1-Core-Surface-and-Deltas) for the
+core behavior and [Event Catalog](Events) for the event surface.
 
 ## Light-Client Adapter Contract
 
 Core calls adapters through `core.ILightClient`. The canonical interface is
-documented in [Light Clients](light-clients.md#adapter-contract). Some adapters
+documented in [Light Clients](Light-Clients#adapter-contract). Some adapters
 also implement `IForceLightClient` for deployer-only recovery updates.
 
 Adapter proof verification must reject inactive clients before decoding proof
@@ -369,7 +369,7 @@ Two cross-chain proof directions are represented in the current tree:
 - Ethereum -> Gno through the state-lens ICS23 MPT client path.
 
 ZKGM packet bytes are Solidity ABI compatible and use the params tuple form
-described in [ZKGM v1 App](zkgm-v1/README.md).
+described in [ZKGM v1 App](ZKGM-v1).
 
 ## Toolchain Boundary
 
@@ -379,7 +379,7 @@ the current light-client and ZKGM code. It is expected to disappear once those
 packages and native registrations land upstream in Gno. The migration is
 tracked in [onbloc/gno-ibc#74](https://github.com/onbloc/gno-ibc/issues/74).
 
-See [docs/README.md](../README.md#local-development) for the setup path and
+See [docs/README.md](https://github.com/onbloc/gno-ibc/blob/main/docs/README.md#local-development) for the setup path and
 Make targets.
 
 ## Out of Scope

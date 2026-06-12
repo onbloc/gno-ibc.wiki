@@ -38,8 +38,8 @@ published under `gno.land/r/gnoswap/ibc/v1/apps/zkgm`. The implementation realm
 contains the instruction dispatcher for call, token order, batch, and forward
 messages.
 
-For topology details, see [Architecture](architecture.md). The spec index is in
-[docs/specs/README.md](README.md).
+For topology details, see [Architecture](Architecture). The full spec index is
+available in the sidebar.
 
 ## Light Clients
 
@@ -66,7 +66,7 @@ The implemented client types are:
 | `cometbls` | Verifies CometBLS headers and ICS23 proofs for a CometBLS counterparty. |
 | `state-lens/ics23/mpt` | Verifies an L2 state root through an L1 light client, then checks Ethereum storage proofs. |
 
-See [Light Clients](light-clients.md) for adapter interfaces, status handling,
+See [Light Clients](Light-Clients) for adapter interfaces, status handling,
 and proof verification rules.
 
 ## Connections
@@ -86,7 +86,7 @@ Connections are established through a four-step handshake:
 In gno-ibc, a connection stores the local client id, the counterparty client id,
 and the counterparty connection id. Channels later bind to opened connections.
 
-See [Connection and Channel Lifecycle](ibc-v1-core/connection-channel-lifecycle.md) for connection entry points and state
+See [Connection and Channel Lifecycle](IBC-v1-Core-Connection-and-Channel-Lifecycle) for connection entry points and state
 commitments.
 
 ## Channels
@@ -108,7 +108,7 @@ Channels also use a four-step handshake:
 The IBC protocol defines channel close paths. The current gno-ibc channel close
 entry points panic as unsupported, and close events are defined but not emitted.
 
-See [Connection and Channel Lifecycle](ibc-v1-core/connection-channel-lifecycle.md) for channel entry points, port ownership, and
+See [Connection and Channel Lifecycle](IBC-v1-Core-Connection-and-Channel-Lifecycle) for channel entry points, port ownership, and
 close behavior.
 
 ## Packets and Acknowledgements
@@ -146,7 +146,7 @@ Core also exposes batch entry points. `BatchSend` records one aggregate packet
 commitment. `BatchAcks` records one aggregate acknowledgement entry. The focused
 core spec explains the state layout and observability implications.
 
-See [Packet Lifecycle](ibc-v1-core/packet-lifecycle.md) for packet entry points and [Event Catalog](events.md)
+See [Packet Lifecycle](IBC-v1-Core-Packet-Lifecycle) for packet entry points and [Event Catalog](Events)
 for relayer and indexer observability.
 
 ## Applications
@@ -168,7 +168,7 @@ IBC as packet data, and have the destination implementation execute or route it
 according to the instruction family. Core only transports and authenticates the
 packet. ZKGM defines the packet payload and acknowledgement semantics.
 
-See [ZKGM v1 App](zkgm-v1/README.md) for the proxy, implementation, instruction
+See [ZKGM v1 App](ZKGM-v1) for the proxy, implementation, instruction
 families, and packet behavior.
 
 ## Lifecycle at a Glance
@@ -208,7 +208,7 @@ Bootstrap, client, connection, and channel phases create the authenticated path.
 Packet traffic then repeats over that path: each packet is closed on the source
 side by either an acknowledgement proof or a timeout proof.
 
-See [Architecture](architecture.md) for realm topology and detailed lifecycle sequences.
+See [Architecture](Architecture) for realm topology and detailed lifecycle sequences.
 
 ## Glossary
 

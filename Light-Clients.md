@@ -2,8 +2,8 @@
 
 This document describes the current v1 light-client adapter model and the
 implemented adapters under
-[gno.land/r/core/ibc/v1/lightclients](../../gno.land/r/core/ibc/v1/lightclients)
-and [gno.land/p/core/ibc/lightclients](../../gno.land/p/core/ibc/lightclients).
+[gno.land/r/core/ibc/v1/lightclients](https://github.com/onbloc/gno-ibc/tree/main/gno.land/r/core/ibc/v1/lightclients)
+and [gno.land/p/core/ibc/lightclients](https://github.com/onbloc/gno-ibc/tree/main/gno.land/p/core/ibc/lightclients).
 
 ## Scope
 
@@ -21,7 +21,7 @@ Implemented v1 client types:
 ## Adapter Contract
 
 IBC core calls adapters through `core.ILightClient`, defined in
-[`gno.land/r/core/ibc/v1/core/core.gno`](../../gno.land/r/core/ibc/v1/core/core.gno).
+[`gno.land/r/core/ibc/v1/core/core.gno`](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/core/core.gno).
 The interface covers client creation, client updates, membership and
 non-membership proof verification, timestamp and latest-height queries, and
 status reporting.
@@ -502,7 +502,7 @@ packages:
 | `gno.land/p/core/ethereum/storage` | State-lens Ethereum storage proof decode, membership, absence, and commitment-key derivation. |
 
 The repository currently carries these bindings under `stdlibs/` as a local
-toolchain overlay. See [docs/README.md](../README.md#local-development) for
+toolchain overlay. See [docs/README.md](https://github.com/onbloc/gno-ibc/blob/main/docs/README.md#local-development) for
 setup and Make targets.
 
 ## Implementation Rules

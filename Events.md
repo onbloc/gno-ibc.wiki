@@ -7,7 +7,7 @@ smoke tests, and runbooks.
 ## Scope
 
 The current emitted event surface is owned by the IBC v1 core realm under
-[gno.land/r/core/ibc/v1/core](../../gno.land/r/core/ibc/v1/core). ZKGM packet
+[gno.land/r/core/ibc/v1/core](https://github.com/onbloc/gno-ibc/tree/main/gno.land/r/core/ibc/v1/core). ZKGM packet
 activity is observed through these core events because ZKGM sends, receives,
 acknowledges, and times out packets through IBC core.
 
@@ -24,13 +24,13 @@ sets consistent across call sites.
 
 | File | Purpose |
 |------|---------|
-| [events.gno](../../gno.land/r/core/ibc/v1/core/events.gno) | Event constants and helpers for channel, batch, packet, ack, and timeout events. |
-| [client.gno](../../gno.land/r/core/ibc/v1/core/client.gno) | Direct `chain.Emit` calls for `CreateClient` and `UpdateClient`. |
-| [connection.gno](../../gno.land/r/core/ibc/v1/core/connection.gno) | Direct `chain.Emit` calls for the four `ConnectionOpen*` events. |
-| [channel.gno](../../gno.land/r/core/ibc/v1/core/channel.gno) | Calls `emitChannelEvent` for the four `ChannelOpen*` events. |
-| [packet.gno](../../gno.land/r/core/ibc/v1/core/packet.gno) | Calls packet emit helpers for send, receive, acknowledgement, timeout, and batch paths. |
-| [core.gno](../../gno.land/r/core/ibc/v1/core/core.gno) | Defines `hexString`, `hexAttr`, and `h256String`. |
-| [types.gno](../../gno.land/r/core/ibc/v1/core/types.gno) | Defines `String()` rendering for numeric ids, byte values, and hashes. |
+| [events.gno](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/core/events.gno) | Event constants and helpers for channel, batch, packet, ack, and timeout events. |
+| [client.gno](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/core/client.gno) | Direct `chain.Emit` calls for `CreateClient` and `UpdateClient`. |
+| [connection.gno](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/core/connection.gno) | Direct `chain.Emit` calls for the four `ConnectionOpen*` events. |
+| [channel.gno](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/core/channel.gno) | Calls `emitChannelEvent` for the four `ChannelOpen*` events. |
+| [packet.gno](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/core/packet.gno) | Calls packet emit helpers for send, receive, acknowledgement, timeout, and batch paths. |
+| [core.gno](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/core/core.gno) | Defines `hexString`, `hexAttr`, and `h256String`. |
+| [types.gno](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/core/types.gno) | Defines `String()` rendering for numeric ids, byte values, and hashes. |
 
 ## Stability Levels
 
@@ -193,7 +193,7 @@ ZKGM currently relies on IBC core events for packet observation:
 - timeout handling is visible as `PacketTimeout`
 
 The package
-[gno.land/p/core/ibc/zkgm/events.gno](../../gno.land/p/core/ibc/zkgm/events.gno)
+[gno.land/p/core/ibc/zkgm/events.gno](https://github.com/onbloc/gno-ibc/blob/main/gno.land/p/core/ibc/zkgm/events.gno)
 defines the following event constants, but the current code does not emit them:
 
 | Event type | Attributes | Stability | Notes |
@@ -295,4 +295,4 @@ transaction order from the chain or indexer.
 | Attribute ordering | Consumers should filter by attribute key, not position. |
 
 Query examples and tx-indexer filtering caveats are documented in
-[docs/tx-indexer.md](../tx-indexer.md).
+[docs/tx-indexer.md](https://github.com/onbloc/gno-ibc/blob/main/docs/tx-indexer.md).
