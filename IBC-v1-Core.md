@@ -2,7 +2,8 @@
 
 This document describes the current IBC v1 core realm implementation under
 [gno.land/r/core/ibc/v1/core](https://github.com/onbloc/gno-ibc/tree/main/gno.land/r/core/ibc/v1/core). The realm
-is published at the same module path as its filesystem location.
+is published under the module path `gno.land/r/onbloc/unionibc/v1/core`, while
+its filesystem location uses `gno.land/r/core/...`.
 
 ## Scope
 

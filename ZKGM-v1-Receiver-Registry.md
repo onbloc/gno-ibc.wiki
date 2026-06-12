@@ -35,38 +35,3 @@ type CallEnv struct {
 
 `IntentCallEnv` has the same shape with `MarketMaker` and `MarketMakerMsg` in
 place of `Relayer` and `RelayerMsg`.
-
-## Example
-
-A runnable receiver lives at
-[`gno.land/r/gnoswap/ibc/examples/echo`](https://github.com/onbloc/gno-ibc/tree/main/gno.land/r/core/ibc/examples/echo)
-(on disk under `gno.land/r/core/...`; published under the `gnoswap` namespace,
-see [Architecture](Architecture#realm-topology)). The interesting
-contract is:
-
-```go
-func init(cur realm) {
-    zkgm.RegisterReceiver(cross(cur), receiver)
-}
-
-func (r *echoReceiver) OnZkgm(cur realm, env z.CallEnv) error {
-    r.calls++
-    r.lastCalldata = append([]byte(nil), env.Calldata...)
-    return nil
-}
-
-func (r *echoReceiver) OnIntentZkgm(cur realm, env z.IntentCallEnv) error {
-    return errors.New("echo: intent settlement not implemented")
-}
-```
-
-Run it end-to-end against an in-memory gnodev chain:
-
-```sh
-./tools/gnokey-smoke/run-echo-example.sh
-```
-
-The script boots gnodev, invokes the registered receiver with a sample
-`CallEnv` via `gnokey maketx run`, and reads back the captured state through
-`vm/qeval`. It exits 0 and prints `PASS: echo-receiver example end-to-end`
-when the receiver behaves as expected.

@@ -210,8 +210,8 @@ Binary event attributes use lowercase `0x`-prefixed hex. This applies to
 Byte-valued identifiers also render as hex. For example, `port_id` is emitted
 as the hex encoding of the port id bytes. For app realms, that value is usually
 the UTF-8 bytes of the app realm package path. ZKGM's proxy `port_id` is
-`0x676e6f2e6c616e642f722f676e6f737761702f6962632f76312f617070732f7a6b676d`,
-which is the UTF-8 encoding of `gno.land/r/gnoswap/ibc/v1/apps/zkgm`.
+`0x676e6f2e6c616e642f722f6f6e626c6f632f756e696f6e6962632f76312f617070732f7a6b676d`,
+which is the UTF-8 encoding of `gno.land/r/onbloc/unionibc/v1/apps/zkgm`.
 
 Numeric ids and heights use base-10 decimal strings without a `0x` prefix. This
 applies to `client_id`, `connection_id`, `channel_id`, `timeout_timestamp`, and

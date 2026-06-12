@@ -114,7 +114,7 @@ Example emission:
   "attrs": [
     {
       "key": "port_id",
-      "value": "0x676e6f2e6c616e642f722f676e6f737761702f6962632f76312f617070732f7a6b676d"
+      "value": "0x676e6f2e6c616e642f722f6f6e626c6f632f756e696f6e6962632f76312f617070732f7a6b676d"
     },
     {
       "key": "channel_id",
@@ -149,7 +149,7 @@ Example emission:
 }
 ```
 
-The `port_id` value above is the hex encoding of `gno.land/r/gnoswap/ibc/v1/apps/zkgm`,
+The `port_id` value above is the hex encoding of `gno.land/r/onbloc/unionibc/v1/apps/zkgm`,
 the ZKGM proxy pkgpath. The encoding rule for byte-valued identifiers is
 documented in [Event Catalog](Events#attribute-encoding).
 
@@ -164,7 +164,7 @@ Example emission:
   "attrs": [
     {
       "key": "port_id",
-      "value": "0x676e6f2e6c616e642f722f676e6f737761702f6962632f76312f617070732f7a6b676d"
+      "value": "0x676e6f2e6c616e642f722f6f6e626c6f632f756e696f6e6962632f76312f617070732f7a6b676d"
     },
     {
       "key": "channel_id",

@@ -22,16 +22,16 @@ imports, port ownership, and cross-realm calls.
 
 | Layer | Module path | Filesystem path | Role |
 |-------|-------------|-----------------|------|
-| Core | `gno.land/r/core/ibc/v1/core` | `gno.land/r/core/ibc/v1/core/` | Owns the IBC state machine, app registry, light-client registry, packet commitments, receipts, and acknowledgements. |
-| CometBLS adapter | `gno.land/r/core/ibc/v1/lightclients/cometbls` | same | Realm wrapper that stores per-client state and delegates CometBLS verification to the package layer. |
-| State-lens ICS23 MPT adapter | `gno.land/r/core/ibc/v1/lightclients/statelensics23mpt` | same | Verifies storage proofs against a referenced L1 client. |
-| ZKGM proxy | `gno.land/r/gnoswap/ibc/v1/apps/zkgm` | `gno.land/r/core/ibc/v1/apps/zkgm/` | Registered IBC app realm and persistent ZKGM state owner. |
-| ZKGM implementation | `gno.land/r/gnoswap/ibc/v1/apps/zkgm/v0/impl` | `gno.land/r/core/ibc/v1/apps/zkgm/v0/impl/` | Instruction dispatcher for call, token order, batch, and forward opcodes. |
-| ZKGM loader | `gno.land/r/gnoswap/ibc/v1/apps/zkgm/v0/loader` | `gno.land/r/core/ibc/v1/apps/zkgm/v0/loader/` | Init-time glue that registers the proxy app and installs the active implementation. |
+| Core | `gno.land/r/onbloc/unionibc/v1/core` | `gno.land/r/core/ibc/v1/core/` | Owns the IBC state machine, app registry, light-client registry, packet commitments, receipts, and acknowledgements. |
+| CometBLS adapter | `gno.land/r/onbloc/unionibc/v1/lightclients/cometbls` | `gno.land/r/core/ibc/v1/lightclients/cometbls/` | Realm wrapper that stores per-client state and delegates CometBLS verification to the package layer. |
+| State-lens ICS23 MPT adapter | `gno.land/r/onbloc/unionibc/v1/lightclients/statelensics23mpt` | `gno.land/r/core/ibc/v1/lightclients/statelensics23mpt/` | Verifies storage proofs against a referenced L1 client. |
+| ZKGM proxy | `gno.land/r/onbloc/unionibc/v1/apps/zkgm` | `gno.land/r/core/ibc/v1/apps/zkgm/` | Registered IBC app realm and persistent ZKGM state owner. |
+| ZKGM implementation | `gno.land/r/onbloc/unionibc/v1/apps/zkgm/v0/impl` | `gno.land/r/core/ibc/v1/apps/zkgm/v0/impl/` | Instruction dispatcher for call, token order, batch, and forward opcodes. |
+| ZKGM loader | `gno.land/r/onbloc/unionibc/v1/apps/zkgm/v0/loader` | `gno.land/r/core/ibc/v1/apps/zkgm/v0/loader/` | Init-time glue that registers the proxy app and installs the active implementation. |
 
-The ZKGM filesystem path uses `gno.land/r/core/...`, but the published module
-paths use `gno.land/r/gnoswap/...`. Use module paths in code-facing
-descriptions.
+The filesystem paths use `gno.land/r/core/...` and `gno.land/p/core/...`, but the
+published module paths use `gno.land/r/onbloc/unionibc/...` and
+`gno.land/p/onbloc/unionibc/...`. Use module paths in code-facing descriptions.
 
 ## External Actors
 

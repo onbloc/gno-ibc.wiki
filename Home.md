@@ -34,7 +34,7 @@ proofs for specific client types. Application realms register ports and receive
 callbacks when packets arrive, are acknowledged, or time out.
 
 The current application family is ZKGM. Its public app realm is the ZKGM proxy,
-published under `gno.land/r/gnoswap/ibc/v1/apps/zkgm`. The implementation realm
+published under `gno.land/r/onbloc/unionibc/v1/apps/zkgm`. The implementation realm
 contains the instruction dispatcher for call, token order, batch, and forward
 messages.
 

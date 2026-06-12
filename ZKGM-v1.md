@@ -10,7 +10,7 @@ and the stateless ZKGM package under
 ABI types, instruction constants, salt and path helpers, and interface
 definitions.
 
-ZKGM realms publish under the `gnoswap` namespace even though their filesystem
+ZKGM realms publish under the `onbloc/unionibc` namespace even though their filesystem
 location uses `core/`. See [Architecture](Architecture#realm-topology) for
 the canonical module-path table.
 
