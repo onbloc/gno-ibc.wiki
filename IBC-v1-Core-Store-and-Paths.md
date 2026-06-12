@@ -17,7 +17,7 @@ dropped (their values live only in the params store).
 Core keeps two views of committed state:
 
 - in-memory maps inside the package-level `State` struct, used by core logic
-- chain `params` commitments, used by counterparty light clients
+- chain `params` commitments, used by [counterparty](Glossary#counterparty) [light clients](Light-Clients)
 
 Every `params` commitment key is a lowercase, `0x`-prefixed hex rendering
 (`H256.String()`) of a 32-byte path. Every commitment value is 32 bytes. The
@@ -27,15 +27,15 @@ Major in-memory stores:
 
 | Store | Key | Value |
 |-------|-----|-------|
-| `clientRegistry` | `ClientType` | light-client adapter |
+| `clientRegistry` | `ClientType` | light-client [adapter](Light-Clients) |
 | `clientTypes` | `ClientId` | `ClientType` |
 | `clientStates` | `ClientId` | encoded client state bytes |
 | `consensusStates` | `ClientId`, `Height` | encoded consensus state bytes |
 | `connections` | `ConnectionId` | `Connection` |
 | `channels` | `ChannelId` | `Channel` |
-| `ports` | port id string | app implementation |
+| `ports` | [port](IBC-v1-Core-App-Interface) id string | app implementation |
 | `channelOwners` | `ChannelId` | port id bytes |
-| `batchPackets` | derived packet or batch path | `H256` commitment value |
+| `batchPackets` | derived [packet](IBC-v1-Core-Packet-Lifecycle) or batch path | `H256` commitment value |
 | `batchReceipts` | derived receipt or ack path | `H256` receipt sentinel or ack hash |
 
 Path namespaces:
@@ -59,7 +59,7 @@ Sentinel and value catalogue for the receipt store:
 | Value | Meaning |
 |-------|---------|
 | (missing key) | No receipt has been recorded for the packet. |
-| `COMMITMENT_MAGIC_ACK` | Receipt exists; no application acknowledgement has been committed yet. |
+| `COMMITMENT_MAGIC_ACK` | Receipt exists; no application [acknowledgement](IBC-v1-Core-Packet-Lifecycle) has been committed yet. |
 | any other 32-byte value | Committed acknowledgement hash from `CommitAcks(...)`. |
 
 `COMMITMENT_MAGIC` itself is used in the packet store (a pending outgoing

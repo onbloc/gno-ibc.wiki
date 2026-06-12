@@ -1,6 +1,6 @@
 # Wire Encoding
 
-ZKGM wire bytes are produced by the `gno.land/p/core/encoding/abi` package.
+[ZKGM](ZKGM-v1) wire bytes are produced by the `gno.land/p/core/encoding/abi` package.
 The package implements Solidity's params tuple form, equivalent to
 `abi_encode_params` in solc terminology. Each top-level tuple has a head of
 fixed-size slots followed by a tail of dynamic-field data. Plain
@@ -23,9 +23,9 @@ byte; `/` borders mark dynamic-field tails.
 | Dynamic layout | Each dynamic field reserves a single 32-byte head slot holding a byte offset into the tail. The tail entry begins with a 32-byte length word followed by the value bytes padded to a 32-byte boundary. |
 | Salt | Exactly 32 bytes. `SendRaw` rejects any other hex length. |
 | Instruction version | `Instruction.Version` must equal `INSTR_VERSION_2` for `OP_TOKEN_ORDER` and `INSTR_VERSION_0` for `OP_FORWARD`, `OP_CALL`, and `OP_BATCH`. The dispatcher rejects any other combination. |
-| Path packing | `*u256.Uint`. Channel ids occupy 32-bit slots packed LSB-first. The next hop to dequeue lives in the lowest 32 bits. The maximum is 8 hops. |
+| Path packing | `*u256.Uint`. [Channel](IBC-v1-Core-Connection-and-Channel-Lifecycle) ids occupy 32-bit slots packed LSB-first. The next hop to dequeue lives in the lowest 32 bits. The maximum is 8 hops. |
 | `ACK_ERR_ONLY_MAKER` | The literal 4-byte marker `0xDE 0xAD 0xC0 0xDE` placed verbatim inside `Ack.InnerAck`. The outer `Ack.Tag` is still `TAG_ACK_SUCCESS` when this marker is used. |
-| Forward salt marker | `DeriveForwardSalt` OR-masks `FORWARD_SALT_MAGIC` into the salt so `IsForwardedPacket` can distinguish forwarded child packets at ack and timeout time. |
+| Forward salt marker | `DeriveForwardSalt` OR-masks `FORWARD_SALT_MAGIC` into the salt so `IsForwardedPacket` can distinguish forwarded child [packets](IBC-v1-Core-Packet-Lifecycle) at ack and [timeout](IBC-v1-Core-Packet-Lifecycle) time. |
 
 ## Envelope layouts
 

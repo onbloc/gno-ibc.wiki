@@ -1,7 +1,7 @@
 # Packet Lifecycle
 
-`PacketSend` validates that the caller owns the source port, verifies that the
-channel is open, commits the packet, and emits `PacketSend`.
+`PacketSend` validates that the caller owns the source [port](IBC-v1-Core-App-Interface), verifies that the
+[channel](IBC-v1-Core-Connection-and-Channel-Lifecycle) is open, commits the packet, and emits `PacketSend`.
 
 Example emission:
 
@@ -246,13 +246,13 @@ Example emission:
 ```
 
 Sync acknowledgements come from `PacketRecv` when the app returns a non-async
-status. Async acknowledgements come from `WriteAcknowledgement`, including ZKGM
+status. Async acknowledgements come from `WriteAcknowledgement`, including [ZKGM](ZKGM-v1)
 forward parent resolution through `WriteForwardAck`. Async acknowledgement
 writes for packets that were not proven-received panic with
 `ErrPacketReceiptNotFound`.
 
 `PacketAcknowledgement` verifies acknowledgement membership, deletes the source
-packet commitment, dispatches the source app acknowledgement callback, and emits
+[packet commitment](IBC-v1-Core-Store-and-Paths), dispatches the source app acknowledgement callback, and emits
 `PacketAck`.
 
 `PacketTimeout` verifies non-membership of the destination receipt after the
@@ -265,7 +265,7 @@ which makes retried timeout calls idempotent.
 Replay protection for proven receive is hash-based. If two packets have the
 same source channel, destination channel, data, and timeout timestamp, they have
 the same packet hash and the second proven receive sees the existing receipt.
-Proofless intent receive checks for existing receipts but does not create one.
+Proofless [intent receive](Glossary#intent-receive) checks for existing receipts but does not create one.
 
 Source-side packet state:
 

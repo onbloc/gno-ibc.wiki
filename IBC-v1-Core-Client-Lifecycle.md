@@ -1,7 +1,7 @@
 # Client Lifecycle
 
-`CreateClient` allocates a client identifier for the requested client type,
-delegates initialization to the registered light-client adapter, stores the
+`CreateClient` allocates a [client identifier](Glossary#client-identifier) for the requested [client type](Glossary#client-type),
+delegates initialization to the registered light-client [adapter](Light-Clients), stores the
 client state and initial consensus state, and emits `CreateClient`.
 
 Example emission:
@@ -50,7 +50,7 @@ Example emission:
 }
 ```
 
-`ForceUpdateClient` is a deployer-only operational path. The deployer is the
+`ForceUpdateClient` is a [deployer](Glossary#deployer)-only operational path. The deployer is the
 address captured during core init (see
 [Authorization and Errors](IBC-v1-Core-Authorization-and-Errors)). The call requires
 an origin call, requires the target adapter to implement the force-update
@@ -59,4 +59,4 @@ same `UpdateClient` event shape as a normal client update.
 
 Status-sensitive proof verification is delegated to registered light-client
 adapters. V1 adapters must reject inactive clients before membership or
-non-membership proof decoding.
+[non-membership proof](Light-Clients) decoding.

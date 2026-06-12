@@ -36,5 +36,5 @@ the entry point:
 | `OnIntentRecvPacket` | panic |
 | `Ack`, `Timeout` callbacks | no check; proceed normally |
 
-Ack and timeout callbacks intentionally ignore the pause flag so in-flight
-packets can still settle while new traffic is suspended.
+Ack and [timeout](IBC-v1-Core-Packet-Lifecycle) callbacks intentionally ignore the pause flag so in-flight
+[packets](IBC-v1-Core-Packet-Lifecycle) can still settle while new traffic is suspended.

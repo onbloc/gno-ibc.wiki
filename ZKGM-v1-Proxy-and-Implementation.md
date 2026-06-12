@@ -1,6 +1,6 @@
 # Proxy State
 
-All durable ZKGM state lives in the proxy realm. The active implementation is
+All durable [ZKGM](ZKGM-v1) state lives in the proxy [realm](Glossary#realm). The active implementation is
 stateless apart from the package-level `ZkgmV1` singleton.
 
 Proxy state is organized into these categories:
@@ -9,15 +9,15 @@ Proxy state is organized into these categories:
   object, the package path that installed it, the implementation whitelist, the
   global pause flag, the cached proxy realm address, and the admin address.
   Defined in [`proxy.gno`](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/apps/zkgm/proxy.gno).
-- **Receiver registry.** Maps pkgpaths to `Zkgmable` receivers. Defined in
+- **[Receiver](ZKGM-v1-Receiver-Registry) registry.** Maps pkgpaths to `Zkgmable` receivers. Defined in
   [`proxy.gno`](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/apps/zkgm/proxy.gno).
 - **Ledger maps.** Wrapped-denom origin paths, metadata image lookups, and
-  per-channel escrow balances. Defined in
+  per-[channel](IBC-v1-Core-Connection-and-Channel-Lifecycle) escrow balances. Defined in
   [`ledger.gno`](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/apps/zkgm/ledger.gno).
-- **In-flight bookkeeping.** Maps forwarded child packet hashes to parent
+- **In-flight bookkeeping.** Maps forwarded child [packet](IBC-v1-Core-Packet-Lifecycle) hashes to parent
   packets. Defined in
   [`ledger.gno`](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/apps/zkgm/ledger.gno).
-- **Rate limiting.** Per-denom token buckets and a global kill switch. Defined
+- **[Rate limiting](ZKGM-v1-Rate-Limiting-and-Admin).** Per-denom token buckets and a global kill switch. Defined
   in [`ledger.gno`](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/apps/zkgm/ledger.gno).
 
 > **`channelBalanceV2` is the only channel-balance store.**

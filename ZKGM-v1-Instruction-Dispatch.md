@@ -7,9 +7,9 @@ helpers:
   user-attached coins, and ensures the operand is well-formed.
 - `dispatchExecute` — receive-time execution. Decodes the operand, performs
   side effects, and returns a `RecvPacketResult`.
-- `dispatchAck` — source-side acknowledgement handling. Refunds escrow on
+- `dispatchAck` — source-side [acknowledgement](IBC-v1-Core-Packet-Lifecycle) handling. Refunds escrow on
   failure, marks success cases as no-ops.
-- `dispatchTimeout` — source-side timeout handling. Mirrors the failure
+- `dispatchTimeout` — source-side [timeout](IBC-v1-Core-Packet-Lifecycle) handling. Mirrors the failure
   branch of `dispatchAck`.
 
 Supported opcodes:

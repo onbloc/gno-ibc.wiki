@@ -5,7 +5,7 @@ where core diverges from the ibc-go reference implementation.
 
 ## Query Surface
 
-Prefer safe query and `Has*` helpers for relayer-style reads. `Get*` helpers
+Prefer safe query and `Has*` helpers for [relayer](Glossary#relayer)-style reads. `Get*` helpers
 may panic on missing state.
 
 Safe reads:
@@ -52,9 +52,9 @@ Core emits PascalCase event types:
 | Area | Events |
 |------|--------|
 | Clients | `CreateClient`, `UpdateClient` |
-| Connections | `ConnectionOpenInit`, `ConnectionOpenTry`, `ConnectionOpenAck`, `ConnectionOpenConfirm` |
-| Channels | `ChannelOpenInit`, `ChannelOpenTry`, `ChannelOpenAck`, `ChannelOpenConfirm` |
-| Packets | `PacketSend`, `BatchSend`, `PacketRecv`, `IntentPacketRecv`, `WriteAck`, `PacketAck`, `PacketTimeout` |
+| [Connections](IBC-v1-Core-Connection-and-Channel-Lifecycle) | `ConnectionOpenInit`, `ConnectionOpenTry`, `ConnectionOpenAck`, `ConnectionOpenConfirm` |
+| [Channels](IBC-v1-Core-Connection-and-Channel-Lifecycle) | `ChannelOpenInit`, `ChannelOpenTry`, `ChannelOpenAck`, `ChannelOpenConfirm` |
+| [Packets](IBC-v1-Core-Packet-Lifecycle) | `PacketSend`, `BatchSend`, `PacketRecv`, `IntentPacketRecv`, `WriteAck`, `PacketAck`, `PacketTimeout` |
 
 Event attributes are emitted through helper functions in `events.gno` so
 attribute lists stay consistent across call sites. Binary attributes use
@@ -71,12 +71,12 @@ Core intentionally departs from ibc-go in the following places:
   `UNORDERED`.
 - **Channel close is unsupported.** Close entry points panic before any state
   mutation.
-- **Receipt and acknowledgement state share one store.** Both live in
+- **Receipt and [acknowledgement](IBC-v1-Core-Packet-Lifecycle) state share one store.** Both live in
   `batchReceipts`, distinguished by sentinel values.
   <!-- TODO(#43): after the in-memory mirror is removed, the backing store
   becomes the chain `params` store rather than the `batchReceipts` map. The
   "single keyspace" property and the sentinel-based discrimination still
   hold, but the wording should be updated to point at params. -->
-- **Misbehaviour is not routed through `ILightClient`.** Adapters may still
+- **Misbehaviour is not routed through `ILightClient`.** [Adapters](Light-Clients) may still
   expose internal misbehaviour handling, but core has no entry point that
   invokes it.

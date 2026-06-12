@@ -1,6 +1,6 @@
 # IBC v1 Stack Architecture
 
-This document explains how the IBC v1 core, light-client adapters, ZKGM app,
+This document explains how the IBC v1 core, light-client [adapters](Light-Clients), [ZKGM](ZKGM-v1) app,
 fixtures, events, and toolchain fit together in this repository. Start with
 [IBC Overview](Home) if you want a primer on IBC concepts and vocabulary
 before reading the architecture details.
@@ -16,17 +16,17 @@ focused specs:
 
 ## Realm Topology
 
-The stack is split across core, light-client, and app realms. Gno realms are
+The stack is split across core, light-client, and app [realms](Glossary#realm). Gno realms are
 addressed by module path, and the module path is the important identifier for
-imports, port ownership, and cross-realm calls.
+imports, [port](IBC-v1-Core-App-Interface) ownership, and cross-realm calls.
 
 | Layer | Module path | Filesystem path | Role |
 |-------|-------------|-----------------|------|
-| Core | `gno.land/r/onbloc/unionibc/v1/core` | `gno.land/r/core/ibc/v1/core/` | Owns the IBC state machine, app registry, light-client registry, packet commitments, receipts, and acknowledgements. |
+| Core | `gno.land/r/onbloc/unionibc/v1/core` | `gno.land/r/core/ibc/v1/core/` | Owns the IBC state machine, app registry, light-client registry, [packet commitments](IBC-v1-Core-Store-and-Paths), receipts, and [acknowledgements](IBC-v1-Core-Packet-Lifecycle). |
 | CometBLS adapter | `gno.land/r/onbloc/unionibc/v1/lightclients/cometbls` | `gno.land/r/core/ibc/v1/lightclients/cometbls/` | Realm wrapper that stores per-client state and delegates CometBLS verification to the package layer. |
 | State-lens ICS23 MPT adapter | `gno.land/r/onbloc/unionibc/v1/lightclients/statelensics23mpt` | `gno.land/r/core/ibc/v1/lightclients/statelensics23mpt/` | Verifies storage proofs against a referenced L1 client. |
 | ZKGM proxy | `gno.land/r/onbloc/unionibc/v1/apps/zkgm` | `gno.land/r/core/ibc/v1/apps/zkgm/` | Registered IBC app realm and persistent ZKGM state owner. |
-| ZKGM implementation | `gno.land/r/onbloc/unionibc/v1/apps/zkgm/v0/impl` | `gno.land/r/core/ibc/v1/apps/zkgm/v0/impl/` | Instruction dispatcher for call, token order, batch, and forward opcodes. |
+| ZKGM implementation | `gno.land/r/onbloc/unionibc/v1/apps/zkgm/v0/impl` | `gno.land/r/core/ibc/v1/apps/zkgm/v0/impl/` | Instruction dispatcher for call, [token order](ZKGM-v1-Token-Order), batch, and forward opcodes. |
 | ZKGM loader | `gno.land/r/onbloc/unionibc/v1/apps/zkgm/v0/loader` | `gno.land/r/core/ibc/v1/apps/zkgm/v0/loader/` | Init-time glue that registers the proxy app and installs the active implementation. |
 
 The filesystem paths use `gno.land/r/core/...` and `gno.land/p/core/...`, but the
@@ -35,9 +35,9 @@ published module paths use `gno.land/r/onbloc/unionibc/...` and
 
 ## External Actors
 
-Relayers submit ordinary Gno transactions to IBC core entry points. They create
-and update clients, run connection and channel handshakes, relay received
-packets, relay acknowledgements, and submit timeouts. The market-maker path uses
+[Relayers](Glossary#relayer) submit ordinary Gno transactions to IBC core entry points. They create
+and update clients, run [connection](IBC-v1-Core-Connection-and-Channel-Lifecycle) and [channel](IBC-v1-Core-Connection-and-Channel-Lifecycle) handshakes, relay received
+[packets](IBC-v1-Core-Packet-Lifecycle), relay acknowledgements, and submit [timeouts](IBC-v1-Core-Packet-Lifecycle). The market-maker path uses
 `IntentPacketRecv`, which bypasses the normal proof flow by design.
 
 Indexers consume emitted events. ZKGM activity is observed through IBC core
@@ -52,7 +52,7 @@ the attached send coins. A `maketx run` script changes the previous realm and
 does not satisfy that requirement. Operational send flows are documented in
 [ZKGM Packet Send Guide](https://github.com/onbloc/gno-ibc/blob/main/docs/zkgm-packet-send-guide.md).
 
-Counterparty chains determine which light client and fixture path is involved:
+[Counterparty](Glossary#counterparty) chains determine which [light client](Light-Clients) and fixture path is involved:
 
 - Union to Gno uses the CometBLS adapter.
 - Ethereum to Gno uses the state-lens ICS23 MPT adapter and Ethereum storage
@@ -61,10 +61,10 @@ Counterparty chains determine which light client and fixture path is involved:
 ## Registration and Bootstrap
 
 Core keeps registries for light clients and apps. Registration is normally
-self-registration from the owning realm, with deployer-only paths for loaders
+self-registration from the owning realm, with [deployer](Glossary#deployer)-only paths for loaders
 that install an implementation on behalf of another realm.
 
-`RegisterClient` maps a client type to an `ILightClient` adapter. Known
+`RegisterClient` maps a [client type](Glossary#client-type) to an `ILightClient` adapter. Known
 production client types must be registered by their owning light-client realm.
 Other client types must be scoped under the caller realm's package path.
 `RegisterClientForType` is the deployer-only explicit registration path.
@@ -105,7 +105,7 @@ Key bootstrap invariants:
   for heights that the local client has not learned.
 - The app realm is the channel owner. User-facing app sends call
   `core.PacketSend(cross(cur), ...)` from the owning app realm.
-- Proven receive replay is handled by packet receipts. Async ack writes require
+- Proven receive replay is handled by [packet receipts](IBC-v1-Core-Packet-Lifecycle). Async ack writes require
   an existing receipt. Ack and timeout replay is bounded by the source packet
   commitment.
 
@@ -146,7 +146,7 @@ The ZKGM proxy owns all persistent app state:
 
 - active implementation pointer and allowed implementation list
 - admin and pause state
-- receiver registry
+- [receiver](ZKGM-v1-Receiver-Registry) registry
 - token origins and metadata images
 - channel balances
 - in-flight forward packet table
@@ -285,7 +285,7 @@ Later child ack or timeout handling resolves the parent by calling core `WriteAc
 ### Intent Receive
 
 `IntentPacketRecv` is the market-maker receive path. It does not verify packet
-membership proof, does not write a packet receipt, and does not automatically
+[membership proof](Light-Clients), does not write a packet receipt, and does not automatically
 write an acknowledgement. It invokes the app intent callback and emits
 `IntentPacketRecv`.
 
@@ -356,7 +356,7 @@ opcode families:
 - `OP_BATCH`
 - `OP_TOKEN_ORDER`
 
-`OP_CALL` invokes a registered receiver. `OP_TOKEN_ORDER` handles rate-limited
+`OP_CALL` invokes a [registered receiver](ZKGM-v1-Receiver-Registry). `OP_TOKEN_ORDER` handles rate-limited
 native and voucher accounting. `OP_BATCH` executes call and token-order
 children. `OP_FORWARD` sends a child packet and defers the parent
 acknowledgement.

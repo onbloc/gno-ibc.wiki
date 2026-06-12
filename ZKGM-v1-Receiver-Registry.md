@@ -10,7 +10,7 @@ type Zkgmable interface {
 ```
 
 A receiver registers itself by calling `RegisterReceiver(cross(cur), receiver)`
-from its own realm. The proxy keys the registry by `cur.Previous().PkgPath()`,
+from its own [realm](Glossary#realm). The proxy keys the registry by `cur.Previous().PkgPath()`,
 so each receiver realm can register one receiver. Duplicate registration
 panics. `GetReceiver(path)` returns nil when the path is not registered.
 

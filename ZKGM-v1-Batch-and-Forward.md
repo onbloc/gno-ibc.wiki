@@ -1,7 +1,7 @@
 # Batch and Forward
 
-Batches and forwards compose other ZKGM instructions. Token-order
-channel-balance accounting is described in
+Batches and forwards compose other [ZKGM](ZKGM-v1) instructions. Token-order
+[channel](IBC-v1-Core-Connection-and-Channel-Lifecycle)-balance accounting is described in
 [Token Order](ZKGM-v1-Token-Order#channel-balance-accounting).
 
 ## Batch Instructions
@@ -13,7 +13,7 @@ Verification derives a child salt for each child and recursively calls
 `dispatchVerify`.
 
 Execution derives child salts, recursively calls `dispatchExecute`, and
-collects child acknowledgements. A child that returns `ACK_ERR_ONLY_MAKER`
+collects child [acknowledgements](IBC-v1-Core-Packet-Lifecycle). A child that returns `ACK_ERR_ONLY_MAKER`
 aborts the batch immediately and returns `ACK_ERR_ONLY_MAKER` as the parent
 acknowledgement.
 
@@ -31,7 +31,7 @@ Batch ack handling decodes the outer ack. On success, the number of child acks
 must match the number of child instructions. On outer failure, the implementation
 passes `universalErrorAck()` to each child so token-order children can refund.
 
-Timeout handling dispatches timeout to each child with its derived child salt.
+[Timeout](IBC-v1-Core-Packet-Lifecycle) handling dispatches timeout to each child with its derived child salt.
 
 ## Forward Instructions
 
@@ -42,8 +42,8 @@ Forward verify checks the child opcode, enforces the maximum hop count of 8
 (defined as `MaxHops` in the stateless ZKGM package), derives the forward
 salt, and verifies the child instruction against the forward path.
 
-Forward execute builds a child packet, sends it through proxy `BatchSend` as a
-one-packet batch, stores the parent packet under the child packet commitment,
+Forward execute builds a child [packet](IBC-v1-Core-Packet-Lifecycle), sends it through proxy `BatchSend` as a
+one-packet batch, stores the parent packet under the child [packet commitment](IBC-v1-Core-Store-and-Paths),
 and returns `PacketStatusAsync` to IBC core.
 
 Child construction dequeues the previous destination channel and next source
@@ -117,7 +117,7 @@ Example emission:
 }
 ```
 
-On intent receive, `OP_FORWARD` returns `PacketStatusSuccess` with
+On [intent receive](Glossary#intent-receive), `OP_FORWARD` returns `PacketStatusSuccess` with
 `ACK_ERR_ONLY_MAKER` and does not send a child packet.
 
 The current forward child send mechanism uses `BatchSend`, not direct

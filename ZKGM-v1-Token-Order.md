@@ -8,19 +8,19 @@ implemented; `SOLVE` is reserved.
 
 **Verify.** Charges the rate-limit bucket for `BaseToken`, requires the
 sender to provide or burn `BaseAmount`, validates the predicted V2 quote
-denom, and increases the channel balance. Native tokens must exactly match
+denom, and increases the [channel](IBC-v1-Core-Connection-and-Channel-Lifecycle) balance. Native tokens must exactly match
 the attached `SentCoins`. Wrapped `ibc/` base denoms are burned from the
 sender.
 
 **Execute.** Requires non-empty metadata, decodes `TokenMetadata`, computes
 `MetadataImage`, predicts the wrapped denom with `PredictWrappedTokenV2`, and
 requires `QuoteToken` to match that denom. `BaseAmount` must be greater than
-or equal to `QuoteAmount`. The receiver gets `QuoteAmount`; the relayer gets
+or equal to `QuoteAmount`. The [receiver](ZKGM-v1-Receiver-Registry) gets `QuoteAmount`; the [relayer](Glossary#relayer) gets
 the fee `BaseAmount - QuoteAmount`; the proxy records the token origin for
 the created voucher. Voucher creation also records the metadata image for
 the wrapped denom.
 
-**Failure ack and timeout.** Route through `refundV2`.
+**Failure ack and [timeout](IBC-v1-Core-Packet-Lifecycle).** Route through `refundV2`.
 
 ## ESCROW
 
@@ -62,7 +62,7 @@ Failure `Ack` tags refund through `refundV2`. Success `Ack` tags decode
 `FILL_TYPE_PROTOCOL` means the receive side already settled the order, so
 ack handling is a no-op.
 
-`FILL_TYPE_MARKETMAKER` settles to the market maker. For `UNESCROW`, the
+`FILL_TYPE_MARKETMAKER` settles to the [market maker](Glossary#market-maker). For `UNESCROW`, the
 implementation re-mints the base voucher to the market maker. For
 `INITIALIZE` and `ESCROW`, it releases the escrowed base amount to the
 market maker through `settleEscrowedV2`.

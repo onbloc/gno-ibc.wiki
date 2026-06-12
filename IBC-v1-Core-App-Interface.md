@@ -1,12 +1,12 @@
 # App Interface
 
 IBC applications register an implementation of `IApp` at a port id. Ordinary
-registration binds the caller realm's package path bytes as the port id. Loader
-deployments that need an explicit port id use the deployer-only
+registration binds the caller [realm](Glossary#realm)'s package path bytes as the port id. Loader
+deployments that need an explicit port id use the [deployer](Glossary#deployer)-only
 `RegisterAppForPort` path.
 
-`core.IApp` declares callbacks for channel handshakes (open and close), packet
-receive (`OnRecvPacket` and `OnIntentRecvPacket`), acknowledgement, and timeout
+`core.IApp` declares callbacks for [channel](IBC-v1-Core-Connection-and-Channel-Lifecycle) handshakes (open and close), [packet](IBC-v1-Core-Packet-Lifecycle)
+receive (`OnRecvPacket` and `OnIntentRecvPacket`), [acknowledgement](IBC-v1-Core-Packet-Lifecycle), and [timeout](IBC-v1-Core-Packet-Lifecycle)
 handling. The complete interface definition is in
 [`gno.land/r/core/ibc/v1/core/core.gno`](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/core/core.gno).
 
@@ -25,14 +25,14 @@ looks up the app by that port id.
 | Callback | Core entry point | Core has already done | Core does after |
 |----------|------------------|-----------------------|-----------------|
 | `OnChannelOpenInit` | `ChannelOpenInit` | Allocated `channelId` and recorded the channel owner. | Saves the channel in `Init` state and emits `ChannelOpenInit`. |
-| `OnChannelOpenTry` | `ChannelOpenTry` | Verified the counterparty `Init` proof, allocated `channelId`, and recorded the channel owner. | Saves the channel in `TryOpen` state and emits `ChannelOpenTry`. |
+| `OnChannelOpenTry` | `ChannelOpenTry` | Verified the [counterparty](Glossary#counterparty) `Init` proof, allocated `channelId`, and recorded the channel owner. | Saves the channel in `TryOpen` state and emits `ChannelOpenTry`. |
 | `OnChannelOpenAck` | `ChannelOpenAck` | Verified the counterparty `TryOpen` proof. | Transitions the channel to `Open`, stores the counterparty channel id and version, and emits `ChannelOpenAck`. |
 | `OnChannelOpenConfirm` | `ChannelOpenConfirm` | Verified the counterparty `Open` proof. | Transitions the channel to `Open` and emits `ChannelOpenConfirm`. |
 | `OnChannelCloseInit` | `ChannelCloseInit` | Nothing. The entry point panics immediately. | Unreachable. |
 | `OnChannelCloseConfirm` | `ChannelCloseConfirm` | Nothing. The entry point panics immediately. | Unreachable. |
-| `OnRecvPacket` | `PacketRecv` | Verified the packet batch membership proof, checked the channel, timeout, and replay receipt. | Handles `RecvPacketResult`, commits sync acks when needed, and emits `PacketRecv`. |
+| `OnRecvPacket` | `PacketRecv` | Verified the packet batch [membership proof](Light-Clients), checked the channel, timeout, and replay receipt. | Handles `RecvPacketResult`, commits sync acks when needed, and emits `PacketRecv`. |
 | `OnIntentRecvPacket` | `IntentPacketRecv` | Checked the channel, timeout, and any existing receipt. Does not write a new receipt. | Emits `IntentPacketRecv`. |
-| `OnAcknowledgementPacket` | `PacketAcknowledgement` | Verified acknowledgement membership and found an outstanding source commitment. | Deletes the source packet commitment and emits `PacketAck`. |
+| `OnAcknowledgementPacket` | `PacketAcknowledgement` | Verified acknowledgement membership and found an outstanding source commitment. | Deletes the source [packet commitment](IBC-v1-Core-Store-and-Paths) and emits `PacketAck`. |
 | `OnTimeoutPacket` | `PacketTimeout` | Verified timeout eligibility and receipt non-membership. | Deletes the source packet commitment and emits `PacketTimeout`. |
 
 If a callback panics, the transaction aborts and core does not keep partial

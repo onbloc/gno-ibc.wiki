@@ -4,6 +4,7 @@
 - [Architecture](Architecture)
 - [Event Catalog](Events)
 - [Light Clients](Light-Clients)
+- [Glossary](Glossary)
 
 **IBC v1 Core**
 

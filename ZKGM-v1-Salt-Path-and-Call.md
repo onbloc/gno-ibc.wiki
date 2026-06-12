@@ -2,7 +2,7 @@
 
 This page covers salt derivation, path packing, and the `OP_CALL` instruction.
 All three are used by other opcodes too, so this is the entry point for
-understanding how ZKGM packets are addressed.
+understanding how [ZKGM](ZKGM-v1) [packets](IBC-v1-Core-Packet-Lifecycle) are addressed.
 
 ## Salt derivation
 
@@ -23,12 +23,12 @@ keccak256(index_uint256_be || parent_salt)
 
 Forward children derive their salt with `DeriveForwardSalt(parentSalt)`, which
 hashes the parent salt and OR-masks `FORWARD_SALT_MAGIC` into the result.
-`IsForwardedPacket` tests that marker when acknowledgements or timeouts return
+`IsForwardedPacket` tests that marker when [acknowledgements](IBC-v1-Core-Packet-Lifecycle) or [timeouts](IBC-v1-Core-Packet-Lifecycle) return
 from a forwarded child.
 
 ## Path packing
 
-Channel paths are packed into a single `uint256` slot. The path helpers in the
+[Channel](IBC-v1-Core-Connection-and-Channel-Lifecycle) paths are packed into a single `uint256` slot. The path helpers in the
 stateless ZKGM package own this layout (see
 [Wire Encoding](ZKGM-v1-Wire-Encoding#path-layout-uint256-packed-channel-ids-lsb-first)).
 Forward execution dequeues channel hops from `Forward.Path` and uses
@@ -39,8 +39,8 @@ Forward execution dequeues channel hops from `Forward.Path` and uses
 `verifyCall` rejects Eureka mode and requires `Call.Sender` to match the ZKGM
 sender captured by `Send`.
 
-`executeCall` decodes `Call.ContractAddress` as a receiver pkgpath, resolves
-the registered receiver, computes
+`executeCall` decodes `Call.ContractAddress` as a [receiver](ZKGM-v1-Receiver-Registry) pkgpath, resolves
+the [registered receiver](ZKGM-v1-Receiver-Registry), computes
 `PredictCallProxyAccount(path, destChannel, sender)`, and calls
 `receiver.OnZkgm`.
 
@@ -53,7 +53,7 @@ Call outcomes map to acknowledgements as follows:
 | Receiver succeeds | Success `Ack` with empty `InnerAck`. |
 
 Receiver panics are treated as recoverable: emitting `ACK_ERR_ONLY_MAKER`
-inside a success-tagged ack lets a market maker still settle the call instead
+inside a success-tagged ack lets a [market maker](Glossary#market-maker) still settle the call instead
 of triggering a refund chain on the source side.
 
 `acknowledgeCall` and `timeoutCall` are no-ops except that they reject Eureka

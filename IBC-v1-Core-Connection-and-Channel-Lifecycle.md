@@ -1,7 +1,7 @@
 # Connection and Channel Lifecycle
 
-Each proof-bearing handshake and packet entry point verifies a path and value
-against the registered counterparty client at `msg.ProofHeight`.
+Each proof-bearing handshake and [packet](IBC-v1-Core-Packet-Lifecycle) entry point verifies a path and value
+against the registered [counterparty](Glossary#counterparty) client at `msg.ProofHeight`.
 
 | Entry point | Proof type | Verified path | Verified value | Local mutation after proof |
 |-------------|------------|---------------|----------------|----------------------------|
@@ -9,7 +9,7 @@ against the registered counterparty client at `msg.ProofHeight`.
 | `ConnectionOpenTry` | membership | `ConnectionPath(msg.CounterpartyConnectionId)` | `keccak(Connection{Init, msg.CounterpartyClientId, msg.ClientId, 0}.EthAbiEncode())` | Allocates `connectionId`, saves `Connection{TryOpen, ...}`, and emits. |
 | `ConnectionOpenAck` | membership | `ConnectionPath(msg.CounterpartyConnectionId)` | `keccak(Connection{TryOpen, connection.CounterpartyClientId, connection.ClientId, msg.ConnectionId}.EthAbiEncode())` | Transitions to `Open`, stores the counterparty connection id, and emits. |
 | `ConnectionOpenConfirm` | membership | `ConnectionPath(connection.CounterpartyConnectionId)` | `keccak(Connection{Open, connection.CounterpartyClientId, connection.ClientId, msg.ConnectionId}.EthAbiEncode())` | Transitions to `Open` and emits. |
-| `ChannelOpenInit` | none | n/a | n/a | Allocates `channelId`, records the port owner, calls `OnChannelOpenInit`, saves `Channel{Init, ...}`, and emits. |
+| `ChannelOpenInit` | none | n/a | n/a | Allocates `channelId`, records the [port](IBC-v1-Core-App-Interface) owner, calls `OnChannelOpenInit`, saves `Channel{Init, ...}`, and emits. |
 | `ChannelOpenTry` | membership | `ChannelPath(msg.Channel.CounterpartyChannelId)` | `keccak(Channel{Init, connection.CounterpartyConnectionId, 0, msg.PortId, msg.CounterpartyVersion}.EthAbiEncode())` | Allocates `channelId`, records the port owner, calls `OnChannelOpenTry`, saves `Channel{TryOpen, ...}`, and emits. |
 | `ChannelOpenAck` | membership | `ChannelPath(msg.CounterpartyChannelId)` | `keccak(Channel{TryOpen, connection.CounterpartyConnectionId, msg.ChannelId, portId, msg.CounterpartyVersion}.EthAbiEncode())` | Calls `OnChannelOpenAck`, transitions to `Open`, stores the counterparty channel id and version, and emits. |
 | `ChannelOpenConfirm` | membership | `ChannelPath(channel.CounterpartyChannelId)` | `keccak(Channel{Open, connection.CounterpartyConnectionId, msg.ChannelId, portId, channel.Version}.EthAbiEncode())` | Calls `OnChannelOpenConfirm`, transitions to `Open`, and emits. |
@@ -19,7 +19,7 @@ against the registered counterparty client at `msg.ProofHeight`.
 
 For connection and channel handshakes, the verified value is the counterparty's
 expected committed state from the opposite perspective. Core reconstructs that
-counterparty state from the local record, relayer-supplied message fields, and
+counterparty state from the local record, [relayer](Glossary#relayer)-supplied message fields, and
 the next expected handshake state, ABI-encodes it, hashes it, and verifies the
 hash at the counterparty path.
 
@@ -27,7 +27,7 @@ In the table, `connection` and `channel` refer to locally stored records loaded
 during the entry point. `portId` is the channel owner resolved from the local
 channel owner store.
 
-For packet flows, the verified value is a commitment sentinel or acknowledgement
+For packet flows, the verified value is a commitment sentinel or [acknowledgement](IBC-v1-Core-Packet-Lifecycle)
 hash rather than an encoded connection or channel record. `PacketRecv` proves
 the source committed the packet batch. `PacketAcknowledgement` proves the
 destination committed the ack batch. `PacketTimeout` proves the destination
@@ -102,7 +102,7 @@ Channels follow the same handshake shape:
 - `ChannelOpenAck`
 - `ChannelOpenConfirm`
 
-`ChannelOpenInit` records the calling app realm as the source port owner. The
+`ChannelOpenInit` records the calling app [realm](Glossary#realm) as the source port owner. The
 counterparty channel identifier is only known after later handshake steps, so
 the init event does not imply a final counterparty channel mapping.
 
@@ -150,7 +150,7 @@ Example emission:
 ```
 
 The `port_id` value above is the hex encoding of `gno.land/r/onbloc/unionibc/v1/apps/zkgm`,
-the ZKGM proxy pkgpath. The encoding rule for byte-valued identifiers is
+the [ZKGM](ZKGM-v1) proxy pkgpath. The encoding rule for byte-valued identifiers is
 documented in [Event Catalog](Events#attribute-encoding).
 
 `ChannelOpenTry`, `ChannelOpenAck`, and `ChannelOpenConfirm` all include

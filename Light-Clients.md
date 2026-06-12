@@ -7,8 +7,8 @@ and [gno.land/p/core/ibc/lightclients](https://github.com/onbloc/gno-ibc/tree/ma
 
 ## Scope
 
-IBC core stores light-client implementations by client type. Each implementation
-is a realm adapter that translates core calls into client-specific state
+IBC core stores light-client implementations by [client type](Glossary#client-type). Each implementation
+is a [realm](Glossary#realm) adapter that translates core calls into client-specific state
 transitions and proof verification.
 
 Implemented v1 client types:
@@ -39,7 +39,7 @@ type IForceLightClient interface {
 ```
 
 Core exposes force update only through `core.ForceUpdateClient`, which requires
-the core deployer and an origin call. The adapter still checks `mustBeCore`
+the core [deployer](Glossary#deployer) and an origin call. The adapter still checks `mustBeCore`
 after core dispatches the call, so force update has two separate guards.
 CometBLS implements this optional interface. State-lens ICS23 MPT does not.
 
@@ -124,7 +124,7 @@ State-lens ICS23 MPT files:
 | File | Purpose |
 |------|---------|
 | `statelensics23mpt.gno` | Adapter state, core guard, L1-referenced updates, and storage proof verification. |
-| `statelensics23mpt_test.gno` | Adapter, status, proof, and packet-flow tests. |
+| `statelensics23mpt_test.gno` | Adapter, status, proof, and [packet](IBC-v1-Core-Packet-Lifecycle)-flow tests. |
 | `types.gno` | `ClientState`, `ConsensusState`, and `Header`. |
 | `ethabi.gno` | Solidity ABI encode and decode for state-lens wire types. |
 | `ethabi_test.gno` | ABI vectors against Union reference data. |
@@ -246,7 +246,7 @@ current block time, and `TrustingPeriod`.
 
 `VerifyHeader(cs, trusted, header, nowNanos)` performs these checks:
 
-1. Reject an already frozen client.
+1. Reject an already [frozen client](Glossary#frozen-client).
 2. Require `SignedHeader.Height > TrustedHeight`.
 3. Reject negative `TimeSeconds` or `TimeNanos`.
 4. Require the header timestamp to be newer than the trusted consensus state.

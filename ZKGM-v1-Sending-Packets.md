@@ -31,9 +31,9 @@ func SendRaw(
 send path as `Send`.
 
 The shared send path rejects paused or uninitialized proxy state, calls
-`impl.Send` with a `SendRequest`, and forwards the returned ZKGM packet bytes
-to `core.PacketSend`. The ZKGM proxy realm is the port owner for the source
-channel, so IBC core accepts the send and writes the packet commitment.
+`impl.Send` with a `SendRequest`, and forwards the returned [ZKGM](ZKGM-v1) [packet](IBC-v1-Core-Packet-Lifecycle) bytes
+to `core.PacketSend`. The ZKGM proxy [realm](Glossary#realm) is the [port](IBC-v1-Core-App-Interface) owner for the source
+[channel](IBC-v1-Core-Connection-and-Channel-Lifecycle), so IBC core accepts the send and writes the [packet commitment](IBC-v1-Core-Store-and-Paths).
 
 Example emission:
 
@@ -91,7 +91,7 @@ envelope. Realistic ZKGM packets can exceed the 1024-character event attribute
 limit, so indexers reconstruct the full packet from the transaction body rather
 than from the event. See [Event Catalog](Events) for the limit.
 
-`impl.Send` verifies the instruction against the raw user salt. The wire packet
+`impl.Send` verifies the instruction against the raw user salt. The [wire packet](Glossary#wire-packet)
 then uses `DeriveSenderSalt(sender, salt)` and starts with `Path = 0`.
 
 Native-token sends require a direct `gnokey maketx call` transaction. A

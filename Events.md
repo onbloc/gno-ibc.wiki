@@ -1,13 +1,13 @@
 # Event Catalog
 
-This catalog lists the current repository event surface for IBC and ZKGM. Event
-types and attributes are external observation points for relayers, indexers,
+This catalog lists the current repository event surface for IBC and [ZKGM](ZKGM-v1). Event
+types and attributes are external observation points for [relayers](Glossary#relayer), indexers,
 smoke tests, and runbooks.
 
 ## Scope
 
-The current emitted event surface is owned by the IBC v1 core realm under
-[gno.land/r/core/ibc/v1/core](https://github.com/onbloc/gno-ibc/tree/main/gno.land/r/core/ibc/v1/core). ZKGM packet
+The current emitted event surface is owned by the IBC v1 core [realm](Glossary#realm) under
+[gno.land/r/core/ibc/v1/core](https://github.com/onbloc/gno-ibc/tree/main/gno.land/r/core/ibc/v1/core). ZKGM [packet](IBC-v1-Core-Packet-Lifecycle)
 activity is observed through these core events because ZKGM sends, receives,
 acknowledges, and times out packets through IBC core.
 
@@ -18,17 +18,17 @@ strings.
 ## Module Layout
 
 Event constants and packet-side emit helpers live in core. Client and
-connection events are emitted directly at entry points because their attribute
-sets are short. Channel and packet events use helpers to keep larger attribute
+[connection](IBC-v1-Core-Connection-and-Channel-Lifecycle) events are emitted directly at entry points because their attribute
+sets are short. [Channel](IBC-v1-Core-Connection-and-Channel-Lifecycle) and packet events use helpers to keep larger attribute
 sets consistent across call sites.
 
 | File | Purpose |
 |------|---------|
-| [events.gno](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/core/events.gno) | Event constants and helpers for channel, batch, packet, ack, and timeout events. |
+| [events.gno](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/core/events.gno) | Event constants and helpers for channel, batch, packet, ack, and [timeout](IBC-v1-Core-Packet-Lifecycle) events. |
 | [client.gno](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/core/client.gno) | Direct `chain.Emit` calls for `CreateClient` and `UpdateClient`. |
 | [connection.gno](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/core/connection.gno) | Direct `chain.Emit` calls for the four `ConnectionOpen*` events. |
 | [channel.gno](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/core/channel.gno) | Calls `emitChannelEvent` for the four `ChannelOpen*` events. |
-| [packet.gno](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/core/packet.gno) | Calls packet emit helpers for send, receive, acknowledgement, timeout, and batch paths. |
+| [packet.gno](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/core/packet.gno) | Calls packet emit helpers for send, receive, [acknowledgement](IBC-v1-Core-Packet-Lifecycle), timeout, and batch paths. |
 | [core.gno](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/core/core.gno) | Defines `hexString`, `hexAttr`, and `h256String`. |
 | [types.gno](https://github.com/onbloc/gno-ibc/blob/main/gno.land/r/core/ibc/v1/core/types.gno) | Defines `String()` rendering for numeric ids, byte values, and hashes. |
 
@@ -44,14 +44,14 @@ sets consistent across call sites.
 
 | Event type | Emitting entrypoint | Attributes | Stability | Notes |
 |------------|---------------------|------------|-----------|-------|
-| `CreateClient` | `CreateClient` | `client_id`, `client_type` | Stable | Emitted after adapter create succeeds and initial client and consensus state are saved. |
-| `UpdateClient` | `UpdateClient`, `ForceUpdateClient` | `client_type`, `client_id`, `height` | Stable | `ForceUpdateClient` emits the same event type as a normal update after the deployer-only update succeeds. |
+| `CreateClient` | `CreateClient` | `client_id`, `client_type` | Stable | Emitted after [adapter](Light-Clients) create succeeds and initial client and consensus state are saved. |
+| `UpdateClient` | `UpdateClient`, `ForceUpdateClient` | `client_type`, `client_id`, `height` | Stable | `ForceUpdateClient` emits the same event type as a normal update after the [deployer](Glossary#deployer)-only update succeeds. |
 
 ## Connection Events
 
 | Event type | Emitting entrypoint | Attributes | Stability | Notes |
 |------------|---------------------|------------|-----------|-------|
-| `ConnectionOpenInit` | `ConnectionOpenInit` | `connection_id`, `client_id`, `counterparty_client_id` | Stable | Counterparty connection id is not known at init time. |
+| `ConnectionOpenInit` | `ConnectionOpenInit` | `connection_id`, `client_id`, `counterparty_client_id` | Stable | [Counterparty](Glossary#counterparty) connection id is not known at init time. |
 | `ConnectionOpenTry` | `ConnectionOpenTry` | `connection_id`, `client_id`, `counterparty_client_id`, `counterparty_connection_id` | Stable | Emitted after proof verification and local try-state save. |
 | `ConnectionOpenAck` | `ConnectionOpenAck` | `connection_id`, `client_id`, `counterparty_client_id`, `counterparty_connection_id` | Stable | Emitted after proof verification and transition to open. |
 | `ConnectionOpenConfirm` | `ConnectionOpenConfirm` | `connection_id`, `client_id`, `counterparty_client_id`, `counterparty_connection_id` | Stable | Emitted after proof verification and transition to open. |
@@ -146,7 +146,7 @@ ack immediately.
   `market_maker_msg`
 
 The intent-receive path does not follow the normal proof, receipt-write, or
-ack-write flow. Consumers should not infer source-chain packet commitment or
+ack-write flow. Consumers should not infer source-chain [packet commitment](IBC-v1-Core-Store-and-Paths) or
 destination receipt state from this event.
 
 ### `WriteAck`
@@ -208,7 +208,7 @@ Binary event attributes use lowercase `0x`-prefixed hex. This applies to
 `packet_hash` and `batch_hash` use the same `0x` hex rendering through `H256`.
 
 Byte-valued identifiers also render as hex. For example, `port_id` is emitted
-as the hex encoding of the port id bytes. For app realms, that value is usually
+as the hex encoding of the [port](IBC-v1-Core-App-Interface) id bytes. For app realms, that value is usually
 the UTF-8 bytes of the app realm package path. ZKGM's proxy `port_id` is
 `0x676e6f2e6c616e642f722f6f6e626c6f632f756e696f6e6962632f76312f617070732f7a6b676d`,
 which is the UTF-8 encoding of `gno.land/r/onbloc/unionibc/v1/apps/zkgm`.

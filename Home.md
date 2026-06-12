@@ -2,19 +2,19 @@
 
 This overview is the entry point for the gno-ibc implementation specs. It
 introduces the IBC concepts used throughout, then maps those concepts to the
-realms and packages in this repository.
+[realms](Glossary#realm) and packages in this repository.
 
 ## What is IBC
 
-IBC is a protocol for trust-minimized packet relay between sovereign chains. A
-chain does not need to run a full node for its counterparty. Instead, it stores
-a light client for the counterparty and verifies proofs against that light
+IBC is a protocol for trust-minimized [packet](IBC-v1-Core-Packet-Lifecycle) relay between sovereign chains. A
+chain does not need to run a full node for its [counterparty](Glossary#counterparty). Instead, it stores
+a [light client](Light-Clients) for the counterparty and verifies proofs against that light
 client before accepting cross-chain state claims.
 
 The protocol is organized around a small set of transport concepts. Light
-clients answer whether counterparty state is valid. Connections bind client
-identities together. Channels provide named application conduits over
-connections. Packets carry application data through channels. Acknowledgements
+clients answer whether counterparty state is valid. [Connections](IBC-v1-Core-Connection-and-Channel-Lifecycle) bind client
+identities together. [Channels](IBC-v1-Core-Connection-and-Channel-Lifecycle) provide named application conduits over
+connections. Packets carry application data through channels. [Acknowledgements](IBC-v1-Core-Packet-Lifecycle)
 report the receiving application's result back to the sending side.
 
 Applications sit above this transport layer. The core protocol treats packet
@@ -22,7 +22,7 @@ data as opaque bytes, while each application decides how to encode, execute,
 acknowledge, and time out its own messages.
 
 gno-ibc is a Gno-realm implementation of that protocol surface. It expresses
-IBC core state, light-client adapters, and applications as Gno realms and
+IBC core state, light-client [adapters](Light-Clients), and applications as Gno realms and
 packages with package-path based identities.
 
 ## How gno-ibc Implements IBC
@@ -30,12 +30,12 @@ packages with package-path based identities.
 The stack has one IBC core realm, one or more light-client adapter realms, and
 application realms. The core realm owns protocol state and dispatches to
 registered adapters and apps. Adapter realms verify counterparty headers and
-proofs for specific client types. Application realms register ports and receive
+proofs for specific [client types](Glossary#client-type). Application realms register [ports](IBC-v1-Core-App-Interface) and receive
 callbacks when packets arrive, are acknowledged, or time out.
 
-The current application family is ZKGM. Its public app realm is the ZKGM proxy,
+The current application family is [ZKGM](ZKGM-v1). Its public app realm is the ZKGM proxy,
 published under `gno.land/r/onbloc/unionibc/v1/apps/zkgm`. The implementation realm
-contains the instruction dispatcher for call, token order, batch, and forward
+contains the instruction dispatcher for call, [token order](ZKGM-v1-Token-Order), batch, and forward
 messages.
 
 For topology details, see [Architecture](Architecture). The full spec index is
@@ -45,17 +45,17 @@ available in the sidebar.
 
 A light client is a state machine that lets one chain verify the headers of
 another chain without running that chain's full node. It tracks enough
-counterparty consensus state to answer two questions for a proof height:
+counterparty consensus state to answer two questions for a [proof height](Glossary#proof-height):
 
-- Is this membership proof valid for the committed key and value?
-- Is this non-membership proof valid for the committed key?
+- Is this [membership proof](Light-Clients) valid for the committed key and value?
+- Is this [non-membership proof](Light-Clients) valid for the committed key?
 
 gno-ibc registers light-client adapters by client type. Core stores the client
-type for each client identifier, then dispatches create, update, status, proof,
+type for each [client identifier](Glossary#client-identifier), then dispatches create, update, status, proof,
 timestamp, and height calls to the registered adapter.
 
 The status model has four values. Active clients may verify proofs. Expired
-clients are outside their validity window. Frozen clients are disabled because
+clients are outside their validity window. [Frozen clients](Glossary#frozen-client) are disabled because
 misbehaviour was detected or an adapter-specific invariant failed. Unknown is a
 sentinel returned for client identifiers that have no registered status.
 
@@ -114,7 +114,7 @@ close behavior.
 ## Packets and Acknowledgements
 
 A packet is opaque application data sent through an open channel. Core records a
-packet commitment on the source side, verifies that commitment on the
+[packet commitment](IBC-v1-Core-Store-and-Paths) on the source side, verifies that commitment on the
 destination side, then records the destination result as a receipt or
 acknowledgement.
 
@@ -134,7 +134,7 @@ gno-ibc supports three receive outcomes:
 | Synchronous failure | The application fails and returns an error acknowledgement immediately. |
 | Asynchronous | The application records receipt now and writes the acknowledgement later. |
 
-Timeout is the source-side fallback when no destination receipt exists before
+[Timeout](IBC-v1-Core-Packet-Lifecycle) is the source-side fallback when no destination receipt exists before
 the packet timeout. A timeout call verifies non-membership of the destination
 receipt, deletes the source commitment, and dispatches the app timeout callback.
 
@@ -147,13 +147,13 @@ commitment. `BatchAcks` records one aggregate acknowledgement entry. The focused
 core spec explains the state layout and observability implications.
 
 See [Packet Lifecycle](IBC-v1-Core-Packet-Lifecycle) for packet entry points and [Event Catalog](Events)
-for relayer and indexer observability.
+for [relayer](Glossary#relayer) and indexer observability.
 
 ## Applications
 
 An application is a realm that registers a port and implements the core app
 callback interface. Core calls the application during channel opening, packet
-receive, intent receive, acknowledgement, and timeout.
+receive, [intent receive](Glossary#intent-receive), acknowledgement, and timeout.
 
 Registration is package-path based. An app registers its port id with core, and
 the port id is the package path that later owns channels and packet sends.
@@ -197,7 +197,7 @@ flowchart LR
 
 | Phase | Representative actions | Typical actor | Resulting state | Proof check |
 |-------|------------------------|---------------|-----------------|-------------|
-| Bootstrap | `RegisterClient`, `RegisterApp`, `RegisterClientForType`, `RegisterAppForPort` | Owning adapter/app realm, or deployer loader realm for explicit registration | Registered client adapters and app ports | n/a |
+| Bootstrap | `RegisterClient`, `RegisterApp`, `RegisterClientForType`, `RegisterAppForPort` | Owning adapter/app realm, or [deployer](Glossary#deployer) loader realm for explicit registration | Registered client adapters and app ports | n/a |
 | Clients | `CreateClient`, `UpdateClient` | Setup realm, operator, relayer | Light clients with counterparty consensus states | n/a |
 | Connections | `ConnectionOpenInit`, `ConnectionOpenTry`, `ConnectionOpenAck`, `ConnectionOpenConfirm` | Operator and relayer | Open connection | Counterparty connection state exists |
 | Channels | `ChannelOpenInit`, `ChannelOpenTry`, `ChannelOpenAck`, `ChannelOpenConfirm` | App realm and relayer | Open app-owned channel | Counterparty channel state exists |
@@ -212,37 +212,9 @@ See [Architecture](Architecture) for realm topology and detailed lifecycle seque
 
 ## Glossary
 
-| Term | Definition |
-|------|------------|
-| Acknowledgement | Destination-side result bytes that report how an application handled a packet. |
-| Adapter | A light-client realm that implements the core-facing client interface for one client type. |
-| Application | A realm that owns a port and defines packet payload and callback semantics. |
-| Channel | A named, versioned conduit for application packets over a connection. |
-| Channel owner | The app port package path recorded as the owner of a channel. |
-| Client identifier | The numeric id allocated by core for one light-client instance. |
-| Client type | The registry key that selects a light-client adapter. |
-| Connection | An authenticated link between local and counterparty client identities. |
-| Counterparty | The chain, client, connection, channel, or port on the other side of an IBC relationship. |
-| Deployer | The account allowed to perform selected privileged maintenance operations. |
-| Frozen client | A client disabled because misbehaviour or an adapter invariant prevents safe verification. |
-| Intent receive | A market-maker receive path that bypasses proof verification and relies on app validation. |
-| Light client | A verifier for counterparty headers, state roots, and membership questions. |
-| Market maker | An actor that submits intent receive calls for application-level settlement. |
-| Membership proof | Proof that a key and value exist under a committed counterparty state root. |
-| Non-membership proof | Proof that a key is absent under a committed counterparty state root. |
-| Packet | Opaque application data sent through an open channel. |
-| Packet commitment | Source-side commitment proving that a packet was sent. |
-| Packet receipt | Destination-side marker proving that a packet was received. |
-| Port | Application identifier used by core for channel ownership and callback dispatch. |
-| Port owner | The app realm package path that owns a registered port. |
-| Proof height | Counterparty height whose committed state root is used to verify a proof. |
-| Realm | A stateful Gno contract package under `gno.land/r/...`. |
-| Registered receiver | ZKGM receiver realm registered to accept call instructions. |
-| Relayer | Off-chain actor that observes events and submits packets, acknowledgements, and timeouts. |
-| Status | Light-client state category. gno-ibc uses active, expired, frozen, and an unknown sentinel for unregistered ids. |
-| Timeout | Source-side packet completion path used when the destination receipt is absent. |
-| Trusting period | Time window during which a light client accepts counterparty consensus state. |
-| Wire packet | Encoded packet bytes used by core for commitment and proof, and by relayers for transport. |
+Definitions for the terms used across these specs live on the
+[Glossary](Glossary) page. Throughout the wiki, terms link to their definition
+or to the spec page that covers them on first mention.
 
 ## Further Reading
 

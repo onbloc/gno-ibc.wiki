@@ -1,6 +1,6 @@
 # IBC v1 Core Spec
 
-This document describes the current IBC v1 core realm implementation under
+This document describes the current IBC v1 core [realm](Glossary#realm) implementation under
 [gno.land/r/core/ibc/v1/core](https://github.com/onbloc/gno-ibc/tree/main/gno.land/r/core/ibc/v1/core). The realm
 is published under the module path `gno.land/r/onbloc/unionibc/v1/core`, while
 its filesystem location uses `gno.land/r/core/...`.
@@ -10,26 +10,26 @@ its filesystem location uses `gno.land/r/core/...`.
 The core realm owns the IBC state machine for:
 
 - light-client registration and client lifecycle
-- connection and channel handshakes
-- packet commitments, receipts, acknowledgements, and timeouts
+- [connection](IBC-v1-Core-Connection-and-Channel-Lifecycle) and [channel](IBC-v1-Core-Connection-and-Channel-Lifecycle) handshakes
+- [packet commitments](IBC-v1-Core-Store-and-Paths), receipts, [acknowledgements](IBC-v1-Core-Packet-Lifecycle), and [timeouts](IBC-v1-Core-Packet-Lifecycle)
 - application registration and callback dispatch
-- events emitted for relayers and indexers
+- events emitted for [relayers](Glossary#relayer) and indexers
 
 The implementation is a Gno realm. Entry points that mutate core state take
 `cur realm` and are invoked from other realms with `cross(cur)`.
 
 ## Registered Interfaces
 
-Light clients are registered by client type through `RegisterClient` or the
-deployer-only `RegisterClientForType`. Ordinary registration is constrained to
+[Light clients](Light-Clients) are registered by [client type](Glossary#client-type) through `RegisterClient` or the
+[deployer](Glossary#deployer)-only `RegisterClientForType`. Ordinary registration is constrained to
 the owning light-client realm for known production client types, or to a client
 type scoped under the caller realm's package path for custom types. Core stores
-the adapter instance and delegates create, update, status, membership, and
+the [adapter](Light-Clients) instance and delegates create, update, status, membership, and
 non-membership verification to it.
 
 Applications self-register at the caller realm package path through
 `RegisterApp`. The deployer-only `RegisterAppForPort` path registers an
-explicit port id for loader-style deployments. Channel and packet entry points
+explicit [port](IBC-v1-Core-App-Interface) id for loader-style deployments. Channel and [packet](IBC-v1-Core-Packet-Lifecycle) entry points
 use the previous realm package path as the application identity, so app realms
 must call core entry points directly rather than through unregistered helper
 realms.
@@ -40,7 +40,7 @@ methods. `IForceLightClient` is an optional extension used only by
 `ForceUpdateClient`.
 
 The app interface contains channel-open callbacks, packet receive callbacks,
-intent receive callbacks, acknowledgement callbacks, and timeout callbacks.
+[intent receive](Glossary#intent-receive) callbacks, acknowledgement callbacks, and timeout callbacks.
 `Send` is not part of the core app callback interface. Apps call core send
 entry points directly.
 

@@ -1,7 +1,7 @@
 # ZKGM v1 App Spec
 
 This document describes the current ZKGM v1 implementation. It covers the
-proxy realm under
+proxy [realm](Glossary#realm) under
 [gno.land/r/core/ibc/v1/apps/zkgm](https://github.com/onbloc/gno-ibc/tree/main/gno.land/r/core/ibc/v1/apps/zkgm),
 the active implementation under
 [gno.land/r/core/ibc/v1/apps/zkgm/v0/impl](https://github.com/onbloc/gno-ibc/tree/main/gno.land/r/core/ibc/v1/apps/zkgm/v0/impl),
@@ -26,26 +26,26 @@ The public app surface includes:
 
 - `Send` for structured ZKGM instructions
 - `SendRaw` for CLI-friendly primitive arguments
-- IBC app callbacks for channel lifecycle, receive, intent receive,
-  acknowledgement, and timeout
-- proxy state management through implementation, admin, receiver, ledger, and
+- IBC app callbacks for [channel](IBC-v1-Core-Connection-and-Channel-Lifecycle) lifecycle, receive, [intent receive](Glossary#intent-receive),
+  [acknowledgement](IBC-v1-Core-Packet-Lifecycle), and [timeout](IBC-v1-Core-Packet-Lifecycle)
+- proxy state management through implementation, admin, [receiver](ZKGM-v1-Receiver-Registry), ledger, and
   forward acknowledgement helpers
 
 The channel version is `ucs03-zkgm-0`. `OnChannelOpenInit` and
 `OnChannelOpenTry` reject any other local version. `OnChannelOpenTry` also
-checks the counterparty version.
+checks the [counterparty](Glossary#counterparty) version.
 
 ## Minimal OP_CALL Flow
 
 `OP_CALL` is the smallest ZKGM instruction. It carries application calldata to a
-registered receiver realm on the destination chain. It does not move tokens,
+[registered receiver](ZKGM-v1-Receiver-Registry) realm on the destination chain. It does not move tokens,
 does not batch child instructions, and does not change channel topology.
 
 A user calls the source ZKGM proxy with
 `Instruction{Version: INSTR_VERSION_0, Opcode: OP_CALL, Operand: Call}`. The
-proxy delegates verification and packet encoding to the active implementation,
-then asks IBC core to commit the packet. A relayer delivers the packet to the
-destination chain. Destination core verifies the source packet commitment,
+proxy delegates verification and [packet](IBC-v1-Core-Packet-Lifecycle) encoding to the active implementation,
+then asks IBC core to commit the packet. A [relayer](Glossary#relayer) delivers the packet to the
+destination chain. Destination core verifies the source [packet commitment](IBC-v1-Core-Store-and-Paths),
 dispatches `OnRecvPacket` to the destination ZKGM proxy, and the proxy delegates
 to `impl.Recv`. The implementation decodes the packet, executes `OP_CALL`,
 looks up the registered receiver at `Call.ContractAddress`, and invokes
