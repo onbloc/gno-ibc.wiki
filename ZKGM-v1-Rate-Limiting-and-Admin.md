@@ -18,11 +18,11 @@ themselves.
 
 | Function | Purpose | Auth |
 |----------|---------|------|
-| `SetAdmin` | Sets or transfers the admin. Existing admin must authorize transfers. | Origin call; existing admin (or bootstrap when unset). |
-| `Pause` | Sets `paused = true`. | Admin. |
-| `Unpause` | Sets `paused = false`. | Admin. |
-| `SetBucketConfig` | Creates or updates a token bucket. Writes the bucket map directly; does not call the impl-gated `SetTokenBucket` helper. | Admin. |
-| `SetRateLimitDisabled` | Toggles the global rate-limit kill switch. | Admin. |
+| `SetAdmin` | Sets or transfers the admin / Existing admin must authorize transfers | Origin call, existing admin (or bootstrap when unset). |
+| `Pause` | Sets `paused = true` | Admin |
+| `Unpause` | Sets `paused = false` | Admin |
+| `SetBucketConfig` | Creates or updates a token bucket. Writes the bucket map directly; does not call the impl-gated `SetTokenBucket` helper | Admin |
+| `SetRateLimitDisabled` | Toggles the global rate-limit kill switch | Admin |
 
 ## Pause Semantics
 
